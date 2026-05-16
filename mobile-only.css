@@ -1,0 +1,215 @@
+/*
+  esefelFX v2.0 -> Mobile-Only Application (HP layout)
+  Drop-in stylesheet: pakai dengan menautkan di index.html.
+*/
+
+:root{
+  --mobile-max: 480px;
+  --mobile-bottom-nav-height: 76px; /* perkiraan (lg:hidden fixed bottom-4 + padding px-4) */
+  --mobile-bottom-nav-z: 1000;
+  --mobile-sidebar-z: 2000;
+  --mobile-overlay-z: 3000;
+}
+
+/* 1) Lockdown mobile + anti-overflow */
+html, body{
+  overflow-x: hidden !important;
+}
+
+*{
+  box-sizing: border-box !important;
+}
+
+body{
+  max-width: var(--mobile-max);
+  margin: 0 auto;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* App container wrapper (hanya bila ada) */
+#app,
+#mainScreen,
+#views,
+main,
+section{
+  max-width: var(--mobile-max);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* 2) Anti-overlap: jamin konten bisa scroll sampai elemen terakhir */
+/* "hukum" wajib: tambahkan padding-bottom 140px pada kontainer konten utama */
+#views,
+main,
+#mainScreen .container,
+#mainScreen .page-section,
+#mainScreen section,
+#mainScreen > section{
+  padding-bottom: 140px !important;
+}
+
+/* 3) Bottom navigation bar z-index */
+/* Elemen bottom bar di index.html memakai z-30. Kita buat konsisten. */
+/* Target: div fixed bottom-4 inset-x-0 z-30 ... */
+.fixed.bottom-4.inset-x-0{
+  z-index: var(--mobile-bottom-nav-z) !important;
+}
+
+/* Mobile buttons jangan ketutupan */
+.mobileNavBtn{
+  position: relative;
+  z-index: calc(var(--mobile-bottom-nav-z) + 1) !important;
+}
+
+/* 4) Sidebar/overlay layering (mesh aman untuk klik) */
+/* Sidebar: jika ada elemen hamburger/drawer/overlay, pastikan z-index. */
+/* Kita tidak melihat sidebar versi mobile di index.html; tetap disiapkan. */
+#sidebar,
+#sidebarMenu,
+.sidebar,
+.drawer,
+.offcanvas{
+  z-index: var(--mobile-sidebar-z) !important;
+}
+
+/* Overlay/modal: pastikan ada di atas semuanya */
+#ironCurtainOverlay,
+.modal-overlay,
+.overlay,
+#heatModal{
+  z-index: var(--mobile-overlay-z) !important;
+}
+
+/* Pastikan overlay modal yang fixed tetap klik-able di mobile */
+#ironCurtainOverlay,
+#heatModal{
+  pointer-events: auto;
+}
+
+/* 5) Pastikan tidak ada fixed/absolute yang ngaco di bawah */
+/* Jika ada FAB, taruh di atas bottom bar. */
+.fab,
+#fab,
+#floatingActionButton{
+  bottom: calc(var(--mobile-bottom-nav-height) + 18px) !important;
+  z-index: calc(var(--mobile-bottom-nav-z) + 5) !important;
+}
+
+/* 6) Tabel -> Card View untuk mobile */
+/* Riwayat: ubah render jadinya jadi card agar tidak lebar/terpotong.
+   Karena HTML saat ini masih memakai TABLE, kita lakukan transform via CSS:
+   - ganti display tabel jadi block
+   - setiap cell tampil sebagai baris label+value
+   Ini menjaga layout tanpa mengubah JS.
+*/
+@media (max-width: 480px){
+  /* Semua tabel di mobile jadi card-ish */
+  table,
+  .history-table,
+  #historyTbody{
+    max-width: 100% !important;
+  }
+
+  table{ 
+    display: block !important;
+    width: 100% !important;
+  }
+
+  thead{ 
+    display: none !important;
+  }
+
+  tbody{
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  tr{
+    display: block !important;
+    width: 100% !important;
+    border: 1px solid rgba(255,255,255,.08) !important;
+    border-radius: 16px !important;
+    padding: 12px 12px !important;
+    background: rgba(255,255,255,.03) !important;
+  }
+
+  td{
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: baseline !important;
+    gap: 12px !important;
+    padding: 6px 0 !important;
+    border: 0 !important;
+    width: 100% !important;
+  }
+
+  td::before{
+    content: attr(data-label);
+    color: rgba(255,255,255,.70);
+    font-size: 12px;
+    flex: 0 0 auto;
+  }
+
+  /* Saat ini HTML riwayat td tidak memakai data-label.
+     Kita setkan data-label via CSS nth-child (label sesuai urutan TH di index.html).
+  */
+  #historyTbody td:nth-child(1)::before{ content: 'Asset'; }
+  #historyTbody td:nth-child(2)::before{ content: 'Tipe'; }
+  #historyTbody td:nth-child(3)::before{ content: 'Lot'; }
+  #historyTbody td:nth-child(4)::before{ content: 'Entry'; }
+  #historyTbody td:nth-child(5)::before{ content: 'Exit'; }
+  #historyTbody td:nth-child(6)::before{ content: 'P/L (USD)'; }
+  #historyTbody td:nth-child(7)::before{ content: 'Notes'; }
+  #historyTbody td:nth-child(8)::before{ content: 'Tanggal'; }
+  #historyTbody td:nth-child(9)::before{ content: 'Aksi'; }
+
+  /* tombol hapus jangan kepencet */
+  #historyTbody td:nth-child(9){ justify-content: flex-end !important; }
+}
+
+/* 7) Input fields harus full width (kalkulator risiko & audit AI) */
+/* Di index.html input rm* dan beberapa input trading rules sudah w-full.
+   Tetap kita paksa agar sesuai permintaan khusus di mobile.
+*/
+@media (max-width: 480px){
+  #ruang input,
+  #ruang select,
+  #ruang textarea,
+  #mainScreen input,
+  #mainScreen select,
+  #mainScreen textarea{
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Khusus tombol dalam baris (grid) jangan overflow */
+  button,
+  input,
+  select,
+  textarea{
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Pastikan heatmap modal tidak menyalip bottom nav */
+  #heatModal .relative{
+    max-height: calc(100dvh - 120px) !important;
+    overflow: auto !important;
+  }
+}
+
+/* 8) Smooth toggleMenu / sidebar close: pastikan overlay di bawah tidak intercept click */
+/* Jika toggleMenu menggunakan elemen overlay tertentu, kita pastikan hidden -> none via opacity */
+.hidden{
+  display: none !important;
+}
+
+/* 9) Tingkatkan hit area agar tidak ketutupan */
+/* Toast fixed z tinggi di index.html sudah z-[999], kita naikkan sedikit supaya tetap di atas nav */
+#bbToast{ z-index: 1100 !important; }
+
+/* 10) Guard: elemen background fixed -z-20 jangan mengganggu */
+.fixed.inset-0{-webkit-transform: translateZ(0); transform: translateZ(0);}
+

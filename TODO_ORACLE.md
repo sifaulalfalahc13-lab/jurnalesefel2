@@ -1,0 +1,9 @@
+- [ ] 1) Tambahkan FAB (Lucide icon + pulsing gold glow) bottom:100px dan z-index aman
+- [ ] 2) Tambahkan modal “Esefel Oracle” glassmorphism midnight blue blur tinggi
+- [ ] 3) Tambahkan animasi Sound Wave (gelombang vertikal) di bagian atas modal saat speaking
+- [ ] 4) Implementasi Web Speech API (speechSynthesis) voice id-ID; auto speak saat jawaban teks ditampilkan
+- [ ] 5) Buat askOracle(type) yang memetakan 100 pertanyaan ke kategori (20x5)
+- [ ] 6) Mapping pertanyaan klik -> tampilkan chat bubble user & oracle
+- [ ] 7) Pastikan modal scroll smooth + performant (event delegation)
+- [ ] 8) Pastikan kode ditambahkan di bagian akhir sebelum </body> tanpa mengubah Iron-Curtain & Navigation
+- [ ] 9) Jalankan smoke test: klik FAB, pilih pertanyaan, pastikan speech & wave jalan, modal scroll
